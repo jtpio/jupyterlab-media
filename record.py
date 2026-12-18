@@ -23,6 +23,8 @@ from artifacts import export
 
 ROOT = Path(__file__).resolve().parent
 CLI = ["node", "node_modules/autokast/dist/cli.js"]
+# Renamed scenes. The JupyterLab docs still use the old names, so keep their recordings.
+RETIRED = {"notebook-architecture"}
 
 
 def scenes():
@@ -49,6 +51,9 @@ def manifest(lab, available, selected, root=ROOT):
             clips[name] = previous[name]
         else:
             raise ValueError(f"New scene {name} has no recording. Include it in this run.")
+    for name in RETIRED - available.keys():
+        if name in previous:
+            clips[name] = previous[name]
     # An edit to an old series must not change a video reused by newer docs.
     changed = {clips[name]["path"] for name in selected}
     for release, path in versions.items():
@@ -56,7 +61,7 @@ def manifest(lab, available, selected, root=ROOT):
             for clip in json.loads(path.read_text())["clips"].values():
                 if clip["path"] in changed:
                     raise ValueError(f"{path.name} still uses {clip['path']}")
-    return {"version": series, "jupyterlab": lab, "clips": clips}
+    return {"version": series, "jupyterlab": lab, "clips": dict(sorted(clips.items()))}
 
 
 @contextmanager

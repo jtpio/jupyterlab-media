@@ -44,11 +44,16 @@ For a new demo, follow [open-file](scenes/files.ts). Give the scene a stable
 name and a title. Use `setup` for preparation and `run` for the recorded
 actions. Keep the interaction continuous so viewers can follow each step.
 Write at least two `cast.marker(...)` instructions in time order.
-They become the captions. Shared cursor, zoom and keyboard settings live in
+They become the captions. Do not call `cast.caption(...)`, which draws text
+into the movie. Shared cursor, zoom and keyboard settings live in
 [common.ts](common.ts). Use `cast.press()` for a key the viewer needs to
 repeat, and `page.keyboard.press()` for incidental input. Use `follow` for
 a moving pointer and a fixed zoom when the viewer needs to read a result
 or watch two panes at once.
+
+To rename a demo, change its name in the scene and record it. Add the old
+name to `RETIRED` in [record.py](record.py) until the documentation uses the
+new name. Then remove the old name, its folder and its entry in the version index.
 
 ## Record a release
 

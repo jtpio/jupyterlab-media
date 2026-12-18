@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest import mock
 
 from record import ROOT, manifest, scenes
 
@@ -39,6 +40,16 @@ class RecordingTests(unittest.TestCase):
         with TemporaryDirectory() as directory:
             with self.assertRaisesRegex(ValueError, "no recording"):
                 manifest("4.7.0", {"new": {"title": "New"}}, [], Path(directory))
+
+    def test_retired_name_keeps_its_recording(self):
+        with TemporaryDirectory() as directory, mock.patch("record.RETIRED", {"old"}):
+            root = Path(directory)
+            (root / "versions").mkdir()
+            old = {"title": "Old", "path": "media/4.9/old"}
+            (root / "versions" / "4.9.json").write_text(json.dumps({"clips": {"old": old}}))
+            data = manifest("4.9.1", {"renamed": {"title": "Old"}}, ["renamed"], root)
+            self.assertEqual(list(data["clips"]), ["old", "renamed"])
+            self.assertEqual(data["clips"]["old"], old)
 
     def test_scene_names_are_unique(self):
         self.assertTrue(scenes())
